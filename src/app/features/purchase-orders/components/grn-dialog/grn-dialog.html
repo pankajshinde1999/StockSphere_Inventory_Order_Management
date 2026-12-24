@@ -1,0 +1,57 @@
+<h2 mat-dialog-title>Receive goods — {{ po.poNumber }}</h2>
+<mat-dialog-content>
+  <p class="muted">Enter the quantity received now. Stock in the receiving warehouse increases and an IN movement is recorded per line.</p>
+  <div class="scroll">
+    <table class="simple-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th class="num">Ordered</th>
+          <th class="num">Received</th>
+          <th class="num">Pending</th>
+          <th class="num">Receive now</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of lines; track l.lineNo; let i = $index) {
+          <tr>
+            <td>
+              <strong>{{ l.sku }}</strong>
+              <span class="name">{{ l.productName }}</span>
+            </td>
+            <td class="num">{{ l.quantity }}</td>
+            <td class="num">{{ l.receivedQty }}</td>
+            <td class="num">{{ pending(l) }}</td>
+            <td class="num qty-cell">
+              <mat-form-field class="qty">
+                <input
+                  matInput
+                  type="number"
+                  min="0"
+                  [max]="pending(l)"
+                  step="1"
+                  [formControl]="qty.at(i)"
+                  [attr.aria-label]="'Receive quantity for ' + l.sku"
+                  [readonly]="pending(l) === 0"
+                />
+                <mat-error><app-field-error [control]="qty.at(i)" label="Qty" /></mat-error>
+              </mat-form-field>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button mat-button type="button" (click)="receiveAll()">Fill all pending</button>
+  <span class="spacer"></span>
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="button" [disabled]="saving() || totalNow() <= 0" (click)="save()">
+    @if (saving()) {
+      <mat-spinner diameter="20" aria-label="Saving" />
+    } @else {
+      Receive {{ totalNow() }} unit(s)
+    }
+  </button>
+</mat-dialog-actions>

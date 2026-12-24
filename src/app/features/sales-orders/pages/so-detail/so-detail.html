@@ -1,0 +1,111 @@
+<div class="page">
+  @if (loading() && !so()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+  }
+  @if (error(); as err) {
+    <app-empty-state icon="error_outline" tone="error" [title]="err" actionLabel="Retry" (action)="load()" />
+  } @else if (so(); as so) {
+    <div class="print-only print-head"><strong>StockSphere Distribution</strong> <span>Sales Order</span></div>
+    <app-page-header [title]="so.soNumber" [subtitle]="so.customer?.name ?? ''">
+      <span slot="meta" class="meta"><app-status-chip [status]="so.status" /></span>
+      <button mat-stroked-button type="button" (click)="print()"><mat-icon>print</mat-icon> Print</button>
+      @if (actions(); as a) {
+        @if (a.edit) {
+          <a mat-stroked-button [routerLink]="['/sales-orders', so.id, 'edit']"><mat-icon>edit</mat-icon> Edit</a>
+        }
+        @if (a.cancel) {
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel(so)"><mat-icon>cancel</mat-icon> Cancel</button>
+        }
+        @if (a.confirm) {
+          <button mat-flat-button type="button" [disabled]="busy()" (click)="confirm(so)"><mat-icon>check_circle</mat-icon> Confirm</button>
+        }
+        @if (a.pack) {
+          <button mat-flat-button type="button" [disabled]="busy()" (click)="pack(so)"><mat-icon>inventory_2</mat-icon> Mark packed</button>
+        }
+        @if (a.dispatch) {
+          <button mat-flat-button type="button" [disabled]="busy()" (click)="dispatch(so)"><mat-icon>local_shipping</mat-icon> Dispatch</button>
+        }
+        @if (a.deliver) {
+          <button mat-flat-button type="button" [disabled]="busy()" (click)="deliver(so)"><mat-icon>done_all</mat-icon> Mark delivered</button>
+        }
+      }
+    </app-page-header>
+    @if (busy()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Working" />
+    }
+
+    @if (so.status !== 'CANCELLED') {
+      <ol class="stepper no-print" aria-label="Order progress">
+        @for (s of steps; track s; let i = $index) {
+          <li [class.done]="i <= stepIndex()" [attr.aria-current]="i === stepIndex() ? 'step' : null">{{ s | enumLabel }}</li>
+        }
+      </ol>
+    } @else {
+      <div class="banner danger" role="note"><mat-icon aria-hidden="true">cancel</mat-icon> Cancelled{{ so.cancelReason ? ': ' + so.cancelReason : '' }}</div>
+    }
+    @if (creditExceeded()) {
+      <div class="banner warn" role="note"><mat-icon aria-hidden="true">warning</mat-icon> This order exceeds the customer's credit limit. Only an ADMIN can confirm it with an override reason.</div>
+    }
+    @if (so.creditOverride) {
+      <div class="banner warn" role="note"><mat-icon aria-hidden="true">gavel</mat-icon> Credit limit overridden: {{ so.creditOverrideReason }}</div>
+    }
+
+    <section class="card">
+      <dl class="kv-grid">
+        <div><dt>Customer</dt><dd>{{ so.customer?.name }}<br /><span class="muted">GSTIN {{ so.customer?.gstin || '—' }}</span></dd></div>
+        <div><dt>Customer state</dt><dd>{{ so.customer?.address?.state }}</dd></div>
+        <div><dt>Credit</dt><dd>{{ so.customer?.outstanding | inr }} / {{ so.customer?.creditLimit | inr }}</dd></div>
+        <div><dt>Warehouse</dt><dd>{{ so.warehouse?.code }} — {{ so.warehouse?.name }}</dd></div>
+        <div><dt>Order date</dt><dd>{{ so.orderDate | date: 'dd MMM yyyy' }}</dd></div>
+        <div><dt>Delivery date</dt><dd>{{ so.deliveryDate | date: 'dd MMM yyyy' }}</dd></div>
+        <div><dt>Tax</dt><dd>{{ so.taxType | enumLabel }}</dd></div>
+        <div><dt>Created by</dt><dd>{{ so.createdByName ?? '—' }}</dd></div>
+        @if (so.notes) {
+          <div class="full-width"><dt>Notes</dt><dd>{{ so.notes }}</dd></div>
+        }
+      </dl>
+    </section>
+
+    <section class="card lines" aria-labelledby="so-lines">
+      <h2 id="so-lines">Lines</h2>
+      <div class="scroll">
+        <table class="simple-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th class="num">Qty</th>
+              <th class="num">Unit price</th>
+              <th class="num">Disc</th>
+              <th class="num">GST</th>
+              <th class="num">Taxable</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (l of so.items; track l.lineNo) {
+              <tr>
+                <td>{{ l.lineNo }}</td>
+                <td><a [routerLink]="['/products', l.productId]">{{ l.sku }}</a> <span class="muted">{{ l.productName }}</span></td>
+                <td class="num">{{ l.quantity }}</td>
+                <td class="num">{{ l.unitPrice | inr }}</td>
+                <td class="num">{{ l.discountPct }}%</td>
+                <td class="num">{{ l.gstRate }}%</td>
+                <td class="num">{{ lineTaxable(l) | inr }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="totals">
+        <div><span>Subtotal</span><strong>{{ so.subtotal | inr }}</strong></div>
+        @if (so.taxType === 'IGST') {
+          <div><span>IGST</span><strong>{{ so.taxAmount | inr }}</strong></div>
+        } @else {
+          <div><span>CGST</span><strong>{{ so.taxAmount / 2 | inr }}</strong></div>
+          <div><span>SGST</span><strong>{{ so.taxAmount / 2 | inr }}</strong></div>
+        }
+        <div class="grand"><span>Grand total</span><strong>{{ so.grandTotal | inr }}</strong></div>
+      </div>
+    </section>
+  }
+</div>

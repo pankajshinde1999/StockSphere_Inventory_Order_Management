@@ -1,0 +1,41 @@
+@media print {
+  .no-print,
+  mat-toolbar,
+  mat-sidenav,
+  .mat-mdc-snack-bar-container,
+  mat-progress-bar,
+  app-breadcrumbs {
+    display: none !important;
+  }
+
+  .mat-drawer-content,
+  .mat-sidenav-content {
+    margin: 0 !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .mat-mdc-card {
+    box-shadow: none !important;
+    border: 1px solid #ccc;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+  }
+}
+
+.print-only {
+  display: none;
+}

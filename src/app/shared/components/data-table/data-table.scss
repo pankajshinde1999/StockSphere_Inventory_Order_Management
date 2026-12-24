@@ -1,0 +1,90 @@
+@use 'mixins' as m;
+
+:host {
+  display: block;
+  border: 1px solid var(--ss-border);
+  border-radius: m.$radius;
+  overflow: hidden;
+  background: var(--mat-sys-surface-container-lowest);
+}
+
+.progress-slot {
+  height: 4px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.dim {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+table {
+  width: 100%;
+  background: transparent;
+}
+
+.align-end {
+  text-align: end;
+}
+
+.align-center {
+  text-align: center;
+}
+
+th.align-end ::ng-deep .mat-sort-header-container {
+  justify-content: flex-end;
+}
+
+tr.clickable {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--ss-surface-2);
+  }
+}
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: m.$space-2;
+  display: grid;
+  gap: m.$space-2;
+}
+
+.card-row {
+  border: 1px solid var(--ss-border);
+  border-radius: 10px;
+  padding: m.$space-3;
+  display: grid;
+  gap: 6px;
+
+  &.clickable {
+    cursor: pointer;
+  }
+}
+
+.card-field {
+  display: flex;
+  justify-content: space-between;
+  gap: m.$space-3;
+  align-items: center;
+  min-height: 24px;
+
+  &.no-label {
+    justify-content: flex-end;
+  }
+}
+
+.card-label {
+  font-size: 0.75rem;
+  color: var(--ss-muted);
+}
+
+.card-value {
+  text-align: end;
+  overflow-wrap: anywhere;
+}

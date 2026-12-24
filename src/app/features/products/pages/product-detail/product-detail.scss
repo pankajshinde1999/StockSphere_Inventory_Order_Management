@@ -1,0 +1,64 @@
+@use 'mixins' as m;
+
+.meta {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.layout {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+  @include m.up(m.$bp-lg) {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+h2 {
+  font: var(--mat-sys-title-medium);
+  margin: 0 0 12px;
+}
+
+.info-body {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+
+  .kv-grid {
+    flex: 1 1 300px;
+    margin: 0;
+  }
+}
+
+.image {
+  width: 140px;
+  height: 140px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--ss-surface-2);
+  color: var(--ss-muted);
+}
+
+.desc {
+  margin: 16px 0 0;
+  color: var(--ss-muted);
+}
+
+.movements {
+  margin-top: 16px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.neg {
+  color: var(--ss-danger);
+}
+
+.low {
+  color: var(--ss-warn);
+}

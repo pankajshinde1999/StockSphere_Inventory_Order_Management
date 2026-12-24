@@ -1,0 +1,15 @@
+@if (crumbs().length > 1) {
+  <nav aria-label="Breadcrumb">
+    <ol>
+      @for (c of crumbs(); track c.url; let last = $last) {
+        <li>
+          @if (last) {
+            <span aria-current="page">{{ c.label }}</span>
+          } @else {
+            <a [routerLink]="c.url">{{ c.label }}</a>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+}

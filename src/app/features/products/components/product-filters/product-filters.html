@@ -1,0 +1,36 @@
+<form class="filters" [formGroup]="form" aria-label="Product filters">
+  <mat-form-field>
+    <mat-label>Category</mat-label>
+    <mat-select formControlName="categoryId" multiple>
+      @for (c of categories(); track c.id) {
+        <mat-option [value]="c.id">{{ c.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Status</mat-label>
+    <mat-select formControlName="status">
+      <mat-option value="">All statuses</mat-option>
+      @for (s of statuses; track s) {
+        <mat-option [value]="s">{{ s | enumLabel }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field class="price">
+    <mat-label>Min price (₹)</mat-label>
+    <input matInput type="number" min="0" formControlName="sellingPrice_gte" />
+  </mat-form-field>
+
+  <mat-form-field class="price">
+    <mat-label>Max price (₹)</mat-label>
+    <input matInput type="number" min="0" formControlName="sellingPrice_lte" />
+  </mat-form-field>
+
+  <mat-slide-toggle formControlName="lowStock">Low stock only</mat-slide-toggle>
+
+  @if (hasFilters) {
+    <button mat-button type="button" (click)="reset()"><mat-icon>filter_alt_off</mat-icon> Clear filters</button>
+  }
+</form>

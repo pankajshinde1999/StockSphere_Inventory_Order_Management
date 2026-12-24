@@ -1,0 +1,10 @@
+<mat-form-field class="search" subscriptSizing="dynamic">
+  <mat-icon matPrefix>search</mat-icon>
+  <mat-label>{{ placeholder() }}</mat-label>
+  <input matInput type="search" [formControl]="control" autocomplete="off" />
+  @if (control.value) {
+    <button matSuffix mat-icon-button type="button" aria-label="Clear search" (click)="clear()">
+      <mat-icon>close</mat-icon>
+    </button>
+  }
+</mat-form-field>

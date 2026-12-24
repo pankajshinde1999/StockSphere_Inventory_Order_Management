@@ -1,0 +1,60 @@
+<div class="page">
+  <app-page-header title="Sales orders" subtitle="Sell to customers, reserve and dispatch stock">
+    <button mat-stroked-button type="button" (click)="exportCsv()" [disabled]="store.items().length === 0"><mat-icon>download</mat-icon> Export CSV</button>
+    <a *appHasRole="perms.soCreate" mat-flat-button routerLink="new"><mat-icon>add</mat-icon> New SO</a>
+  </app-page-header>
+
+  <form class="filters" [formGroup]="filters" aria-label="Sales order filters">
+    <app-search-box placeholder="Search SO number, notes…" [value]="store.query().search ?? ''" (search)="store.setSearch($event)" />
+    <mat-form-field>
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="status">
+        <mat-option value="">All statuses</mat-option>
+        @for (s of statuses; track s) {
+          <mat-option [value]="s">{{ s | enumLabel }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Customer</mat-label>
+      <mat-select formControlName="customerId">
+        <mat-option [value]="null">All customers</mat-option>
+        @for (s of customers(); track s.id) {
+          <mat-option [value]="s.id">{{ s.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="dates">
+      <mat-label>Order date</mat-label>
+      <mat-date-range-input [rangePicker]="picker">
+        <input matStartDate formControlName="from" placeholder="From" />
+        <input matEndDate formControlName="to" placeholder="To" />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-date-range-picker #picker />
+    </mat-form-field>
+    <button mat-button type="button" (click)="clear()"><mat-icon>filter_alt_off</mat-icon> Clear</button>
+  </form>
+
+  <app-data-table
+    ariaLabel="Sales orders"
+    [columns]="columns()"
+    [rows]="store.items()"
+    [total]="store.total()"
+    [page]="store.query().page"
+    [pageSize]="store.query().pageSize"
+    [loading]="store.loading()"
+    [error]="store.error()"
+    [sortActive]="store.query().sort"
+    [sortDirection]="store.query().order"
+    [clickable]="true"
+    (pageChange)="onPage($event)"
+    (sortChange)="onSort($event)"
+    (rowClick)="open($event)"
+    (retry)="store.refresh()"
+  />
+</div>
+
+<ng-template #dateTpl let-p>{{ p.orderDate | date: 'dd MMM yyyy' }}</ng-template>
+<ng-template #statusTpl let-p><app-status-chip [status]="p.status" /></ng-template>
+<ng-template #totalTpl let-p>{{ p.grandTotal | inr }}</ng-template>

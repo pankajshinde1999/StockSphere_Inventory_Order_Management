@@ -1,0 +1,26 @@
+@use 'mixins' as m;
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: m.$space-3;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: m.$space-4;
+}
+
+h1 {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--ss-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: m.$space-2;
+}

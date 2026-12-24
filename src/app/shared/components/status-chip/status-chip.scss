@@ -1,0 +1,40 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.tone-neutral {
+  background: var(--ss-neutral-bg);
+  color: var(--ss-neutral);
+}
+
+.tone-info {
+  background: var(--ss-info-bg);
+  color: var(--ss-info);
+}
+
+.tone-teal {
+  background: var(--ss-teal-bg);
+  color: var(--ss-teal);
+}
+
+.tone-success {
+  background: var(--ss-success-bg);
+  color: var(--ss-success);
+}
+
+.tone-warn {
+  background: var(--ss-warn-bg);
+  color: var(--ss-warn);
+}
+
+.tone-danger {
+  background: var(--ss-danger-bg);
+  color: var(--ss-danger);
+}

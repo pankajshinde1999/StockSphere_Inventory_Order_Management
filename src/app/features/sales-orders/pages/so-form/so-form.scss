@@ -1,0 +1,109 @@
+@use 'mixins' as m;
+
+.header,
+.lines {
+  margin-bottom: 16px;
+}
+
+.tax-note {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+
+.lines__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 8px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--ss-border);
+  @include m.up(m.$bp-md) {
+    grid-template-columns: minmax(220px, 3fr) 1fr 1fr 0.8fr 0.8fr 120px auto;
+    align-items: start;
+  }
+}
+
+.line-total {
+  padding: 16px 4px 0;
+  text-align: end;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.totals {
+  margin-left: auto;
+  max-width: 360px;
+  display: grid;
+  gap: 6px;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .grand {
+    border-top: 1px solid var(--ss-border);
+    padding-top: 8px;
+    font-size: 1.1rem;
+  }
+}
+
+.opt-name {
+  display: block;
+}
+
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--ss-surface-2);
+  margin-top: 8px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &.over {
+    background: var(--ss-warn-bg);
+  }
+}
+
+.credit-msg {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  color: var(--ss-warn);
+  font-weight: 500;
+}
+
+.short {
+  color: var(--ss-danger);
+  font-weight: 500;
+}
+
+.stock-warn {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ss-danger);
+}

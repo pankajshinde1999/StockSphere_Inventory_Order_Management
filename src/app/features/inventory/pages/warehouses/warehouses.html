@@ -1,0 +1,23 @@
+<div class="page">
+  <app-page-header title="Warehouses" subtitle="Storage locations and capacity utilisation" />
+  <app-data-table
+    ariaLabel="Warehouses"
+    [columns]="columns()"
+    [rows]="rows()"
+    [total]="rows().length"
+    [loading]="loading()"
+    [error]="error()"
+    [paginate]="false"
+    (retry)="load()"
+  />
+</div>
+
+<ng-template #utilTpl let-w>
+  <div class="util">
+    <mat-progress-bar mode="determinate" [value]="w.utilisation" [attr.aria-label]="'Utilisation ' + (w.utilisation | number: '1.0-1') + '%'" />
+    <span>{{ w.utilisation | number: '1.0-1' }}%</span>
+  </div>
+</ng-template>
+<ng-template #linkTpl let-w>
+  <a mat-button [routerLink]="['/inventory/movements']" [queryParams]="{ warehouseId: w.id }">Movements</a>
+</ng-template>

@@ -1,0 +1,32 @@
+<mat-form-field class="field">
+  <mat-label>{{ label() }}</mat-label>
+  <input
+    matInput
+    [id]="inputId"
+    [formControl]="text"
+    [matAutocomplete]="auto"
+    placeholder="Search SKU or name"
+    (focus)="onFocus()"
+    (blur)="blur()"
+    [errorStateMatcher]="matcher"
+    [attr.aria-invalid]="invalid()"
+  />
+  @if (searching()) {
+    <mat-spinner matSuffix diameter="18" aria-label="Searching" />
+  }
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="display" (optionSelected)="select($event)">
+    @for (p of options(); track p.id) {
+      <mat-option [value]="p">
+        <span class="opt-name">{{ p.sku }} · {{ p.name }}</span>
+        <small class="opt-meta">{{ p[priceField()] | inr }} · GST {{ p.gstRate }}%</small>
+      </mat-option>
+    } @empty {
+      @if (!searching()) {
+        <mat-option disabled>No matching active products</mat-option>
+      }
+    }
+  </mat-autocomplete>
+  @if (errorText()) {
+    <mat-error>{{ errorText() }}</mat-error>
+  }
+</mat-form-field>

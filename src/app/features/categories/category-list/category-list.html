@@ -1,0 +1,41 @@
+<div class="page">
+  <app-page-header title="Categories" subtitle="Group products for filtering and reporting">
+    <button *appHasRole="perms.categoriesWrite" mat-flat-button type="button" (click)="edit(null)"><mat-icon>add</mat-icon> New category</button>
+  </app-page-header>
+  <div class="toolbar-row">
+    <app-search-box placeholder="Search categories" [value]="store.query().search ?? ''" (search)="store.setSearch($event)" />
+  </div>
+  <app-data-table
+    ariaLabel="Categories"
+    [columns]="columns()"
+    [rows]="store.items()"
+    [total]="store.total()"
+    [page]="store.query().page"
+    [pageSize]="store.query().pageSize"
+    [loading]="store.loading()"
+    [error]="store.error()"
+    [sortActive]="store.query().sort"
+    [sortDirection]="store.query().order"
+    (pageChange)="onPage($event)"
+    (sortChange)="onSort($event)"
+    (retry)="store.refresh()"
+  />
+</div>
+
+<ng-template #countTpl let-c>
+  <a [routerLink]="['/products']" [queryParams]="{ categoryId: c.id }">{{ c.products?.length ?? 0 }}</a>
+</ng-template>
+<ng-template #actionsTpl let-c>
+  <span class="row-actions">
+    <button *appHasRole="perms.categoriesWrite" mat-icon-button type="button" aria-label="Edit category" matTooltip="Edit" (click)="edit(c)">
+      <mat-icon>edit</mat-icon>
+    </button>
+    @if (canDelete()) {
+      <span [matTooltip]="c.products?.length ? 'Category has products and cannot be deleted' : 'Delete'">
+        <button mat-icon-button type="button" aria-label="Delete category" [disabled]="!!c.products?.length" (click)="remove(c)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </span>
+    }
+  </span>
+</ng-template>

@@ -1,0 +1,114 @@
+<div class="page">
+  @if (loading() && !product()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading product" />
+  }
+  @if (error(); as err) {
+    <app-empty-state icon="error_outline" tone="error" [title]="err" actionLabel="Retry" (action)="load()" />
+  } @else if (product(); as p) {
+    <app-page-header [title]="p.name" [subtitle]="p.sku + ' · ' + (p.category?.name ?? '')">
+      <span slot="meta" class="meta">
+        <app-status-chip [status]="p.status" />
+        @if (isLow()) {
+          <app-status-chip status="LOW" label="Low stock" />
+        }
+      </span>
+      <button *appHasRole="perms.stockAdjust" mat-stroked-button type="button" (click)="adjust()"><mat-icon>tune</mat-icon> Adjust stock</button>
+      @if (p.status !== 'DISCONTINUED') {
+        <button *appHasRole="perms.productsWrite" mat-stroked-button type="button" (click)="discontinue()"><mat-icon>block</mat-icon> Discontinue</button>
+      }
+      @if (canDelete()) {
+        <span [matTooltip]="deleteBlocker() ?? ''">
+          <button mat-stroked-button type="button" [disabled]="!!deleteBlocker()" (click)="remove()"><mat-icon>delete</mat-icon> Delete</button>
+        </span>
+      }
+      <a *appHasRole="perms.productsWrite" mat-flat-button [routerLink]="['/products', p.id, 'edit']"><mat-icon>edit</mat-icon> Edit</a>
+    </app-page-header>
+
+    <div class="layout">
+      <section class="card info" aria-labelledby="details-h">
+        <h2 id="details-h">Details</h2>
+        <div class="info-body">
+          <div class="image">
+            @if (p.imageUrl) {
+              <img [ngSrc]="p.imageUrl" width="140" height="140" [alt]="p.name" />
+            } @else {
+              <mat-icon aria-hidden="true">image</mat-icon>
+            }
+          </div>
+          <dl class="kv-grid">
+            <div><dt>Unit</dt><dd>{{ p.unit }}</dd></div>
+            <div><dt>HSN code</dt><dd>{{ p.hsnCode }}</dd></div>
+            <div><dt>GST rate</dt><dd>{{ p.gstRate }}%</dd></div>
+            <div><dt>Cost price</dt><dd>{{ p.costPrice | inr }}</dd></div>
+            <div><dt>Selling price</dt><dd>{{ p.sellingPrice | inr }}</dd></div>
+            <div><dt>MRP</dt><dd>{{ p.mrp | inr }}</dd></div>
+            <div><dt>Reorder level</dt><dd>{{ p.reorderLevel }}</dd></div>
+            <div><dt>Created</dt><dd>{{ p.createdAt | date: 'mediumDate' }}</dd></div>
+          </dl>
+        </div>
+        @if (p.description) {
+          <p class="desc">{{ p.description }}</p>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="stock-h">
+        <h2 id="stock-h">Stock by warehouse</h2>
+        @if (stock().length) {
+          <table class="simple-table">
+            <thead>
+              <tr><th>Warehouse</th><th class="num">On hand</th><th class="num">Reserved</th><th class="num">Available</th></tr>
+            </thead>
+            <tbody>
+              @for (s of stock(); track s.id) {
+                <tr>
+                  <td>{{ s.warehouse?.code }} <span class="muted">{{ s.warehouse?.name }}</span></td>
+                  <td class="num">{{ s.onHand }}</td>
+                  <td class="num">{{ s.reserved }}</td>
+                  <td class="num"><strong>{{ available(s) }}</strong></td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th>Total</th>
+                <th class="num">{{ totals().onHand }}</th>
+                <th class="num">{{ totals().reserved }}</th>
+                <th class="num" [class.low]="isLow()">{{ totals().available }}</th>
+              </tr>
+            </tfoot>
+          </table>
+        } @else {
+          <app-empty-state icon="warehouse" title="No stock in any warehouse" />
+        }
+      </section>
+    </div>
+
+    <section class="card movements" aria-labelledby="mov-h">
+      <h2 id="mov-h">Last 20 stock movements</h2>
+      @if (movements().length) {
+        <div class="scroll">
+          <table class="simple-table">
+            <thead>
+              <tr><th>Date</th><th>Type</th><th>Warehouse</th><th class="num">Qty</th><th>Reference</th><th>Reason</th><th>By</th></tr>
+            </thead>
+            <tbody>
+              @for (m of movements(); track m.id) {
+                <tr>
+                  <td>{{ m.createdAt | date: 'dd MMM yyyy, HH:mm' }}</td>
+                  <td><app-status-chip [status]="m.type" /></td>
+                  <td>{{ m.warehouse?.code }}</td>
+                  <td class="num" [class.neg]="signed(m) < 0">{{ signed(m) > 0 ? '+' : '' }}{{ signed(m) }}</td>
+                  <td>{{ m.referenceType | enumLabel }}{{ m.referenceId ? ' #' + m.referenceId : '' }}</td>
+                  <td>{{ m.reason | enumLabel }}{{ m.remarks ? ' — ' + m.remarks : '' }}</td>
+                  <td>{{ m.createdByName ?? '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <app-empty-state icon="swap_horiz" title="No movements yet" />
+      }
+    </section>
+  }
+</div>

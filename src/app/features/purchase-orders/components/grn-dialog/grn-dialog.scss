@@ -1,0 +1,21 @@
+.scroll {
+  overflow-x: auto;
+}
+
+.name {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ss-muted);
+}
+
+.qty-cell {
+  width: 140px;
+}
+
+.qty {
+  width: 120px;
+}
+
+.spacer {
+  flex: 1;
+}

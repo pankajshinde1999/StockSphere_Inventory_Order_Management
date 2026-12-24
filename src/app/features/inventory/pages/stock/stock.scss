@@ -1,0 +1,29 @@
+.filter {
+  width: 200px;
+}
+
+.legend {
+  margin: -4px 0 12px;
+  font-size: 0.8rem;
+}
+
+.cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+
+  small {
+    color: var(--ss-muted);
+    font-size: 0.7rem;
+  }
+
+  .zero {
+    color: var(--ss-danger);
+  }
+}
+
+.row-actions {
+  display: inline-flex;
+  white-space: nowrap;
+}

@@ -1,0 +1,62 @@
+<div class="page">
+  <app-page-header title="Stock" subtitle="On hand, reserved and available quantity per warehouse">
+    <button mat-stroked-button type="button" (click)="exportCsv()" [disabled]="store.items().length === 0"><mat-icon>download</mat-icon> Export CSV</button>
+    <a mat-stroked-button routerLink="/inventory/movements"><mat-icon>swap_horiz</mat-icon> Movements</a>
+  </app-page-header>
+
+  <div class="toolbar-row" [formGroup]="filters">
+    <app-search-box placeholder="Search SKU or product" [value]="store.query().search ?? ''" (search)="store.setSearch($event)" />
+    <mat-form-field class="filter">
+      <mat-label>Category</mat-label>
+      <mat-select formControlName="categoryId">
+        <mat-option [value]="null">All categories</mat-option>
+        @for (c of categories(); track c.id) {
+          <mat-option [value]="c.id">{{ c.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-slide-toggle formControlName="lowStock">Low stock only</mat-slide-toggle>
+  </div>
+  <p class="legend muted">Each warehouse cell shows <strong>available</strong> with on hand / reserved below.</p>
+
+  <app-data-table
+    ariaLabel="Stock by warehouse"
+    [columns]="columns()"
+    [rows]="store.items()"
+    [total]="store.total()"
+    [page]="store.query().page"
+    [pageSize]="store.query().pageSize"
+    [loading]="store.loading()"
+    [error]="store.error()"
+    [sortActive]="store.query().sort"
+    [sortDirection]="store.query().order"
+    [clickable]="true"
+    (pageChange)="onPage($event)"
+    (sortChange)="onSort($event)"
+    (rowClick)="open($event)"
+    (retry)="store.refresh()"
+  />
+</div>
+
+<ng-template #whTpl let-row let-column="column">
+  @if (cell(row, column); as s) {
+    <div class="cell">
+      <strong [class.zero]="available(s) <= 0">{{ available(s) }}</strong>
+      <small>{{ s.onHand }} / {{ s.reserved }}</small>
+    </div>
+  } @else {
+    <span class="muted">—</span>
+  }
+</ng-template>
+<ng-template #totalTpl let-row><strong>{{ row.available }}</strong></ng-template>
+<ng-template #statusTpl let-row>
+  <app-status-chip [status]="row.low ? 'LOW' : 'OK'" [label]="row.low ? 'Low' : 'OK'" />
+</ng-template>
+<ng-template #actionsTpl let-row>
+  <span class="row-actions" *appHasRole="perms.stockAdjust">
+    <button mat-icon-button type="button" aria-label="Adjust stock" matTooltip="Adjust" (click)="adjust(row, $event)"><mat-icon>tune</mat-icon></button>
+    <button mat-icon-button type="button" aria-label="Transfer stock" matTooltip="Transfer" [disabled]="row.available <= 0" (click)="transfer(row, $event)">
+      <mat-icon>move_down</mat-icon>
+    </button>
+  </span>
+</ng-template>

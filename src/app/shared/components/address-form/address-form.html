@@ -1,0 +1,29 @@
+<fieldset class="address" [formGroup]="group()">
+  <legend>Address</legend>
+  <div class="grid">
+    <mat-form-field class="full-width">
+      <mat-label>Address line</mat-label>
+      <input matInput formControlName="line1" autocomplete="street-address" />
+      <mat-error><app-field-error [control]="group().controls.line1" label="Address" /></mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>City</mat-label>
+      <input matInput formControlName="city" autocomplete="address-level2" />
+      <mat-error><app-field-error [control]="group().controls.city" label="City" /></mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>State</mat-label>
+      <mat-select formControlName="stateCode">
+        @for (s of states; track s.code) {
+          <mat-option [value]="s.code">{{ s.name }} ({{ s.code }})</mat-option>
+        }
+      </mat-select>
+      <mat-error><app-field-error [control]="group().controls.stateCode" label="State" /></mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Pincode</mat-label>
+      <input matInput formControlName="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" />
+      <mat-error><app-field-error [control]="group().controls.pincode" label="Pincode" /></mat-error>
+    </mat-form-field>
+  </div>
+</fieldset>

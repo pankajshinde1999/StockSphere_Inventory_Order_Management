@@ -1,0 +1,61 @@
+<div class="page">
+  <app-page-header title="Users" subtitle="Accounts, roles and access">
+    <a mat-flat-button routerLink="new"><mat-icon>person_add</mat-icon> New user</a>
+  </app-page-header>
+  <div class="toolbar-row" [formGroup]="filters">
+    <app-search-box placeholder="Search name, email, phone" [value]="store.query().search ?? ''" (search)="store.setSearch($event)" />
+    <mat-form-field class="filter">
+      <mat-label>Role</mat-label>
+      <mat-select formControlName="role">
+        <mat-option value="">All roles</mat-option>
+        @for (r of roles; track r) {
+          <mat-option [value]="r">{{ r | enumLabel }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="filter">
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="status">
+        <mat-option value="">All</mat-option>
+        <mat-option value="ACTIVE">Active</mat-option>
+        <mat-option value="INACTIVE">Inactive</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+  <app-data-table
+    ariaLabel="Users"
+    [columns]="columns()"
+    [rows]="store.items()"
+    [total]="store.total()"
+    [page]="store.query().page"
+    [pageSize]="store.query().pageSize"
+    [loading]="store.loading()"
+    [error]="store.error()"
+    [sortActive]="store.query().sort"
+    [sortDirection]="store.query().order"
+    [clickable]="true"
+    (pageChange)="onPage($event)"
+    (sortChange)="onSort($event)"
+    (rowClick)="open($event)"
+    (retry)="store.refresh()"
+  />
+</div>
+
+<ng-template #roleTpl let-u><app-status-chip [status]="u.role" /></ng-template>
+<ng-template #statusTpl let-u><app-status-chip [status]="u.status" /></ng-template>
+<ng-template #actionsTpl let-u>
+  <span class="row-actions">
+    <a mat-icon-button [routerLink]="[u.id]" [attr.aria-label]="'Edit ' + u.name" matTooltip="Edit" (click)="$event.stopPropagation()"><mat-icon>edit</mat-icon></a>
+    @if (u.id !== currentUserId) {
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="(u.status === 'ACTIVE' ? 'Deactivate ' : 'Activate ') + u.name"
+        [matTooltip]="u.status === 'ACTIVE' ? 'Deactivate' : 'Activate'"
+        (click)="toggleStatus(u, $event)"
+      >
+        <mat-icon>{{ u.status === 'ACTIVE' ? 'person_off' : 'how_to_reg' }}</mat-icon>
+      </button>
+    }
+  </span>
+</ng-template>

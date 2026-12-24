@@ -1,0 +1,134 @@
+<div class="page">
+  <app-page-header [title]="isEdit() ? 'Edit purchase order' : 'New purchase order'" subtitle="Only draft orders can be edited" />
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+  }
+  @if (loadError(); as err) {
+    <div class="card" role="alert">{{ err }} <a routerLink="/purchase-orders">Back to list</a></div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save(false)" novalidate>
+      <section class="card header">
+        <div class="form-grid">
+          <mat-form-field>
+            <mat-label>Supplier</mat-label>
+            <mat-select formControlName="supplierId">
+              @for (s of suppliers(); track s.id) {
+                <mat-option [value]="s.id">{{ s.name }} · {{ s.address.state }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>Only active suppliers are listed</mat-hint>
+            <mat-error><app-field-error [control]="form.controls.supplierId" label="Supplier" /></mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Receiving warehouse</mat-label>
+            <mat-select formControlName="warehouseId">
+              @for (w of warehouses(); track w.id) {
+                <mat-option [value]="w.id">{{ w.code }} — {{ w.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error><app-field-error [control]="form.controls.warehouseId" label="Warehouse" /></mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Expected delivery</mat-label>
+            <input matInput [matDatepicker]="dp" formControlName="expectedDate" [min]="today" />
+            <mat-datepicker-toggle matIconSuffix [for]="dp" />
+            <mat-datepicker #dp />
+            <mat-hint>DD/MM/YYYY</mat-hint>
+            <mat-error><app-field-error [control]="form.controls.expectedDate" label="Expected date" /></mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Notes</mat-label>
+            <input matInput formControlName="notes" maxlength="500" />
+            <mat-error><app-field-error [control]="form.controls.notes" label="Notes" /></mat-error>
+          </mat-form-field>
+        </div>
+        <p class="tax-note muted">
+          Tax: <strong>{{ taxType() === 'IGST' ? 'IGST (inter-state)' : 'CGST + SGST (intra-state)' }}</strong>
+        </p>
+      </section>
+
+      <section class="card lines" formArrayName="items" aria-labelledby="lines-h">
+        <header class="lines__header">
+          <h2 id="lines-h">Line items</h2>
+          <button mat-stroked-button type="button" (click)="addLine()"><mat-icon>add</mat-icon> Add line</button>
+        </header>
+
+        @for (line of items.controls; track line; let i = $index) {
+          <div class="line" [formGroupName]="i">
+            <app-product-autocomplete
+              formControlName="productId"
+              label="Product"
+              priceField="costPrice"
+              [invalid]="!!productError(i)"
+              [errorText]="productError(i)"
+              (productSelected)="onProductSelected(i, $event)"
+            />
+            <mat-form-field>
+              <mat-label>Qty</mat-label>
+              <input matInput type="number" min="1" step="1" formControlName="quantity" />
+              <mat-error><app-field-error [control]="line.controls.quantity" label="Qty" /></mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Unit cost (₹)</mat-label>
+              <input matInput type="number" min="0" step="0.01" formControlName="unitCost" />
+              <mat-error><app-field-error [control]="line.controls.unitCost" label="Unit cost" /></mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>GST %</mat-label>
+              <mat-select formControlName="gstRate">
+                @for (r of gstRates; track r) {
+                  <mat-option [value]="r">{{ r }}%</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <div class="line-total" aria-label="Line total incl. GST">{{ lineTotal(i) | inr }}</div>
+            <button mat-icon-button type="button" aria-label="Remove line" matTooltip="Remove line" (click)="removeLine(i)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        } @empty {
+          <p class="muted">No lines yet. Add at least one product.</p>
+        }
+
+        @if (submitted() || items.touched) {
+          @if (items.hasError('duplicateProduct')) {
+            <p class="group-error" role="alert">The same product appears on more than one line.</p>
+          }
+          @if (items.hasError('minLines')) {
+            <p class="group-error" role="alert">Add at least one line item.</p>
+          }
+        }
+      </section>
+
+      <aside class="card totals" aria-label="Order totals">
+        <div><span>Subtotal</span><strong>{{ totals().subtotal | inr }}</strong></div>
+        @if (taxType() === 'IGST') {
+          <div><span>IGST</span><strong>{{ totals().igst | inr }}</strong></div>
+        } @else {
+          <div><span>CGST</span><strong>{{ totals().cgst | inr }}</strong></div>
+          <div><span>SGST</span><strong>{{ totals().sgst | inr }}</strong></div>
+        }
+        <div class="grand"><span>Grand total</span><strong>{{ totals().grandTotal | inr }}</strong></div>
+      </aside>
+
+      <div class="form-actions">
+        <a mat-button routerLink="/purchase-orders">Cancel</a>
+        <button mat-stroked-button type="submit" [disabled]="!!saving()">
+          @if (saving() === 'draft') {
+            <mat-spinner diameter="20" aria-label="Saving" />
+          } @else {
+            Save as draft
+          }
+        </button>
+        <button mat-flat-button type="button" [disabled]="!!saving()" (click)="save(true)">
+          @if (saving() === 'submit') {
+            <mat-spinner diameter="20" aria-label="Submitting" />
+          } @else {
+            <mat-icon>send</mat-icon>
+          }
+          Save &amp; submit
+        </button>
+      </div>
+    </form>
+  }
+</div>

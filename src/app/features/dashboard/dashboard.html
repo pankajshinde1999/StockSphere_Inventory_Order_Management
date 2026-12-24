@@ -1,0 +1,143 @@
+<div class="page">
+  <app-page-header [title]="greeting() + (user()?.name ? ', ' + user()!.name.split(' ')[0] : '')" subtitle="Stock and order overview">
+    <button mat-stroked-button type="button" (click)="loadAll()"><mat-icon>refresh</mat-icon> Refresh</button>
+  </app-page-header>
+
+  <!-- KPI cards -->
+  <section class="kpis" aria-label="Key figures">
+    @switch (kpis().status) {
+      @case ('error') {
+        <div class="card full"><app-empty-state icon="error_outline" tone="error" title="Could not load key figures" actionLabel="Retry" (action)="reloadKpis()" /></div>
+      }
+      @default {
+        <app-kpi-card label="Active products" icon="inventory_2" [value]="kpiData()?.totalProducts ?? '…'" link="/products" />
+        <app-kpi-card label="Stock value (at cost)" icon="currency_rupee" [value]="kpiData() ? (kpiData()!.stockValue | inr: 'compact') : '…'" link="/inventory/stock" />
+        <app-kpi-card
+          label="Low-stock items"
+          icon="warning"
+          [tone]="(kpiData()?.lowStockCount ?? 0) > 0 ? 'warn' : 'default'"
+          [value]="kpiData()?.lowStockCount ?? '…'"
+          link="/products"
+          [linkParams]="{ lowStock: 'true' }"
+        />
+        <app-kpi-card label="Open purchase orders" icon="shopping_cart" [value]="kpiData()?.openPurchaseOrders ?? '…'" link="/purchase-orders" />
+        <app-kpi-card label="Pending sales orders" icon="receipt_long" [value]="kpiData()?.pendingSalesOrders ?? '…'" link="/sales-orders" />
+      }
+    }
+  </section>
+
+  <div class="grid">
+    <!-- Low stock -->
+    <section class="card" aria-labelledby="low-h">
+      <header class="widget-head">
+        <h2 id="low-h">Low stock (top 10 by shortage)</h2>
+        <a mat-button routerLink="/products" [queryParams]="{ lowStock: 'true' }">View all</a>
+      </header>
+      @switch (lowStock().status) {
+        @case ('loading') {
+          <mat-progress-bar mode="indeterminate" aria-label="Loading low stock" />
+        }
+        @case ('error') {
+          <app-empty-state icon="error_outline" tone="error" title="Could not load low-stock items" actionLabel="Retry" (action)="reloadLowStock()" />
+        }
+        @default {
+          @if (lowStock(); as w) {
+            @if (w.status === 'ok' && w.data.length) {
+              <div class="scroll">
+                <table class="simple-table">
+                  <thead>
+                    <tr><th>Product</th><th class="num">Available</th><th class="num">Reorder</th><th class="num">Short</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (r of w.data; track r.productId) {
+                      <tr>
+                        <td><a [routerLink]="['/products', r.productId]">{{ r.sku }}</a> <span class="muted name">{{ r.name }}</span></td>
+                        <td class="num">{{ r.available }}</td>
+                        <td class="num">{{ r.reorderLevel }}</td>
+                        <td class="num"><strong class="short">{{ r.shortage }}</strong></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <app-empty-state icon="check_circle" title="All products are above their reorder level" />
+            }
+          }
+        }
+      }
+    </section>
+
+    <!-- Sales chart (deferred until visible) -->
+    <section class="card" aria-labelledby="sales-h">
+      <header class="widget-head">
+        <h2 id="sales-h">Sales — last 6 months</h2>
+        <a mat-button routerLink="/sales-orders">Orders</a>
+      </header>
+      @if (kpis().status === 'error') {
+        <app-empty-state icon="error_outline" tone="error" title="Sales data unavailable" actionLabel="Retry" (action)="reloadKpis()" />
+      } @else {
+        @defer (on viewport) {
+          @if (kpiData(); as k) {
+            <app-sales-chart [data]="k.monthlySales" />
+          } @else {
+            <mat-progress-bar mode="indeterminate" aria-label="Loading sales" />
+          }
+        } @placeholder {
+          <div class="chart-placeholder" aria-hidden="true"></div>
+        } @loading {
+          <mat-progress-bar mode="indeterminate" aria-label="Loading chart" />
+        }
+      }
+    </section>
+  </div>
+
+  <!-- Recent movements -->
+  <section class="card movements" aria-labelledby="mov-h">
+    <header class="widget-head">
+      <h2 id="mov-h">Recent stock movements</h2>
+      <a mat-button routerLink="/inventory/movements">View all</a>
+    </header>
+    @switch (movements().status) {
+      @case ('loading') {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading movements" />
+      }
+      @case ('error') {
+        <app-empty-state icon="error_outline" tone="error" title="Could not load movements" actionLabel="Retry" (action)="reloadMovements()" />
+      }
+      @default {
+        @if (movements(); as w) {
+          @if (w.status === 'ok' && w.data.length) {
+            <div class="scroll">
+              <table class="simple-table">
+                <thead>
+                  <tr><th>When</th><th>Product</th><th>Warehouse</th><th>Type</th><th class="num">Qty</th><th>By</th></tr>
+                </thead>
+                <tbody>
+                  @for (m of w.data; track m.id) {
+                    <tr>
+                      <td>{{ m.createdAt | date: 'dd MMM, HH:mm' }}</td>
+                      <td><a [routerLink]="['/products', m.productId]">{{ m.product?.sku }}</a> <span class="muted name">{{ m.product?.name }}</span></td>
+                      <td>{{ m.warehouse?.code }}</td>
+                      <td><app-status-chip [status]="m.type" /></td>
+                      <td class="num" [class.neg]="signed(m) < 0">{{ signed(m) > 0 ? '+' : '' }}{{ signed(m) }}</td>
+                      <td>{{ m.createdByName ?? '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <app-empty-state icon="swap_horiz" title="No stock movements yet" />
+          }
+        }
+      }
+    }
+  </section>
+
+  <div class="quick no-print">
+    <a *appHasRole="perms.poCreate" mat-stroked-button routerLink="/purchase-orders/new"><mat-icon>add_shopping_cart</mat-icon> New purchase order</a>
+    <a *appHasRole="perms.soCreate" mat-stroked-button routerLink="/sales-orders/new"><mat-icon>post_add</mat-icon> New sales order</a>
+    <a *appHasRole="perms.productsWrite" mat-stroked-button routerLink="/products/new"><mat-icon>add_box</mat-icon> New product</a>
+  </div>
+</div>

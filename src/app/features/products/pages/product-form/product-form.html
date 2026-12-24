@@ -1,0 +1,153 @@
+<div class="page">
+  <app-page-header [title]="isEdit() ? 'Edit product' : 'New product'" [subtitle]="isEdit() ? form.controls.sku.value : 'Add an item to the catalog'" />
+
+  @if (loadError(); as err) {
+    <div class="card error" role="alert">{{ err }} <a routerLink="/products">Back to products</a></div>
+  } @else {
+    <form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate [attr.aria-busy]="loading()">
+      <h2 class="section-title">Basic details</h2>
+      <div class="form-grid-3">
+        <mat-form-field>
+          <mat-label>SKU</mat-label>
+          <input matInput formControlName="sku" placeholder="SKU-00001" (blur)="uppercaseSku()" maxlength="9" />
+          @if (status() === 'PENDING' && form.controls.sku.pending) {
+            <mat-spinner matSuffix diameter="18" aria-label="Checking SKU" />
+          }
+          <mat-hint>Format SKU-00000, must be unique</mat-hint>
+          <mat-error><app-field-error [control]="form.controls.sku" label="SKU" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field class="span-2">
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" maxlength="120" />
+          <mat-error><app-field-error [control]="form.controls.name" label="Name" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Category</mat-label>
+          <mat-select formControlName="categoryId">
+            @for (c of categories(); track c.id) {
+              <mat-option [value]="c.id">{{ c.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error><app-field-error [control]="form.controls.categoryId" label="Category" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Unit of measure</mat-label>
+          <mat-select formControlName="unit">
+            @for (u of units; track u) {
+              <mat-option [value]="u">{{ u }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            @for (s of statuses; track s) {
+              <mat-option [value]="s">{{ s | enumLabel }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <h2 class="section-title">Tax &amp; pricing</h2>
+      <div class="form-grid-3">
+        <mat-form-field>
+          <mat-label>HSN code</mat-label>
+          <input matInput formControlName="hsnCode" inputmode="numeric" maxlength="8" />
+          <mat-hint>4, 6 or 8 digits</mat-hint>
+          <mat-error><app-field-error [control]="form.controls.hsnCode" label="HSN code" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>GST rate</mat-label>
+          <mat-select formControlName="gstRate">
+            @for (r of gstRates; track r) {
+              <mat-option [value]="r">{{ r }}%</mat-option>
+            }
+          </mat-select>
+          <mat-error><app-field-error [control]="form.controls.gstRate" label="GST rate" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Reorder level</mat-label>
+          <input matInput type="number" min="0" step="1" formControlName="reorderLevel" />
+          <mat-error><app-field-error [control]="form.controls.reorderLevel" label="Reorder level" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Cost price (₹)</mat-label>
+          <input matInput type="number" min="0" step="0.01" formControlName="costPrice" />
+          <mat-error><app-field-error [control]="form.controls.costPrice" label="Cost price" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Selling price (₹)</mat-label>
+          <input matInput type="number" min="0" step="0.01" formControlName="sellingPrice" [errorStateMatcher]="priceMatcher" />
+          @if (margin() !== null) {
+            <mat-hint>Margin {{ margin() }}%</mat-hint>
+          }
+          <mat-error>
+            @if (form.controls.sellingPrice.invalid) {
+              <app-field-error [control]="form.controls.sellingPrice" label="Selling price" />
+            } @else if (form.hasError('sellBelowCost')) {
+              Selling price cannot be below cost price
+            } @else if (form.hasError('sellAboveMrp')) {
+              Selling price cannot exceed MRP
+            }
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>MRP (₹)</mat-label>
+          <input matInput type="number" min="0" step="0.01" formControlName="mrp" [errorStateMatcher]="priceMatcher" />
+          <mat-error>
+            @if (form.controls.mrp.invalid) {
+              <app-field-error [control]="form.controls.mrp" label="MRP" />
+            } @else if (form.hasError('sellAboveMrp')) {
+              MRP must be at least the selling price
+            }
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <h2 class="section-title">Description &amp; image</h2>
+      <div class="media">
+        <div class="fields">
+          <mat-form-field class="full">
+            <mat-label>Image URL</mat-label>
+            <input matInput formControlName="imageUrl" placeholder="https://…" />
+            <mat-error><app-field-error [control]="form.controls.imageUrl" label="Image URL" /></mat-error>
+          </mat-form-field>
+          <mat-form-field class="full">
+            <mat-label>Description</mat-label>
+            <textarea matInput rows="4" formControlName="description" maxlength="1000"></textarea>
+            <mat-hint align="end">{{ form.controls.description.value.length }} / 1000</mat-hint>
+            <mat-error><app-field-error [control]="form.controls.description" label="Description" /></mat-error>
+          </mat-form-field>
+        </div>
+        <div class="preview" aria-label="Image preview">
+          @if (imageUrl(); as url) {
+            <img [ngSrc]="url" width="160" height="160" alt="Product image preview" />
+          } @else {
+            <mat-icon aria-hidden="true">image</mat-icon>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button mat-button type="button" (click)="cancel()">Cancel</button>
+        <button mat-flat-button type="submit" [disabled]="saving() || loading()">
+          @if (saving()) {
+            <mat-spinner diameter="20" aria-label="Saving" />
+          } @else {
+            <mat-icon>save</mat-icon>
+          }
+          Save
+        </button>
+      </div>
+    </form>
+  }
+</div>

@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>{{ data ? 'Edit category' : 'New category' }}</h2>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    <mat-form-field class="full">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" maxlength="60" cdkFocusInitial />
+      <mat-error><app-field-error [control]="form.controls.name" label="Name" /></mat-error>
+    </mat-form-field>
+    <mat-form-field class="full">
+      <mat-label>Code</mat-label>
+      <input matInput formControlName="code" maxlength="5" (blur)="upperCode()" />
+      <mat-hint>2–5 capital letters, e.g. BRG</mat-hint>
+      <mat-error>
+        @if (form.controls.code.hasError('pattern')) {
+          Code must be 2–5 capital letters
+        } @else {
+          <app-field-error [control]="form.controls.code" label="Code" />
+        }
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field class="full">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="3" formControlName="description" maxlength="200"></textarea>
+      <mat-error><app-field-error [control]="form.controls.description" label="Description" /></mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        <mat-spinner diameter="20" aria-label="Saving" />
+      } @else {
+        Save
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

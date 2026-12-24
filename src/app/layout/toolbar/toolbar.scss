@@ -1,0 +1,53 @@
+@use 'mixins' as m;
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  gap: 4px;
+  background: var(--mat-sys-surface-container);
+  border-bottom: 1px solid var(--ss-border);
+}
+
+.app-name {
+  font-weight: 500;
+  color: var(--mat-sys-primary);
+  text-decoration: none;
+  margin-left: 4px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  font-size: 0.8rem;
+  margin-right: 8px;
+}
+
+.user-name {
+  @include m.down(m.$bp-sm) {
+    display: none;
+  }
+}
+
+.menu-header {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 12px;
+  border-bottom: 1px solid var(--ss-border);
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+
+  .role {
+    color: var(--ss-muted);
+    font-size: 0.75rem;
+  }
+}

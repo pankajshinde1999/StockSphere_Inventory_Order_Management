@@ -1,0 +1,44 @@
+<div class="page">
+  <app-page-header title="Audit log" subtitle="Who changed what, and when">
+    <button mat-stroked-button type="button" (click)="exportCsv()" [disabled]="store.items().length === 0"><mat-icon>download</mat-icon> Export CSV</button>
+  </app-page-header>
+  <div class="toolbar-row" [formGroup]="filters">
+    <app-search-box placeholder="Search user, summary, reason" [value]="store.query().search ?? ''" (search)="store.setSearch($event)" />
+    <mat-form-field class="filter">
+      <mat-label>Entity</mat-label>
+      <mat-select formControlName="entity">
+        <mat-option value="">All entities</mat-option>
+        @for (e of entities; track e) {
+          <mat-option [value]="e">{{ e }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="filter">
+      <mat-label>Action</mat-label>
+      <mat-select formControlName="action">
+        <mat-option value="">All actions</mat-option>
+        @for (a of actions; track a) {
+          <mat-option [value]="a">{{ actionLabels[a] }} ({{ a }})</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+  <app-data-table
+    ariaLabel="Audit log"
+    [columns]="columns()"
+    [rows]="store.items()"
+    [total]="store.total()"
+    [page]="store.query().page"
+    [pageSize]="store.query().pageSize"
+    [loading]="store.loading()"
+    [error]="store.error()"
+    [sortActive]="store.query().sort"
+    [sortDirection]="store.query().order"
+    (pageChange)="onPage($event)"
+    (sortChange)="onSort($event)"
+    (retry)="store.refresh()"
+  />
+</div>
+
+<ng-template #timeTpl let-a>{{ a.timestamp | date: 'dd MMM yyyy, HH:mm:ss' }}</ng-template>
+<ng-template #actionTpl let-a><app-status-chip [status]="a.action" [label]="actionLabel(a.action)" /></ng-template>

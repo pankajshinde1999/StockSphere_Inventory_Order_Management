@@ -1,0 +1,24 @@
+.full {
+  width: 100%;
+}
+
+.product {
+  margin-top: 0;
+}
+
+.current {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.85rem;
+  color: var(--ss-muted);
+  margin: -4px 0 12px;
+
+  strong {
+    color: var(--mat-sys-on-surface);
+  }
+
+  .neg {
+    color: var(--ss-danger);
+  }
+}

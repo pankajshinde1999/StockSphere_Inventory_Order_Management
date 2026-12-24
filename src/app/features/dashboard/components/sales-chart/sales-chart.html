@@ -1,0 +1,15 @@
+<figure class="chart">
+  <figcaption class="sr-only">Sales value for the last {{ bars().length }} months, total {{ total() | inr }}</figcaption>
+  <ol class="bars">
+    @for (b of bars(); track b.key) {
+      <li class="bar-item">
+        <span class="value">{{ b.value | inr: 'compact' }}</span>
+        <div class="track" aria-hidden="true">
+          <div class="bar" [style.height.%]="b.pct"></div>
+        </div>
+        <span class="label">{{ b.label }}</span>
+        <span class="sr-only">{{ b.label }}: {{ b.value | inr }}</span>
+      </li>
+    }
+  </ol>
+</figure>

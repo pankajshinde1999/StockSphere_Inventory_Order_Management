@@ -1,0 +1,18 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<mat-dialog-content>
+  @if (data.message) {
+    <p class="message">{{ data.message }}</p>
+  }
+  <mat-form-field class="field">
+    <mat-label>{{ data.label ?? 'Reason' }}</mat-label>
+    <textarea matInput rows="3" [formControl]="reason" cdkFocusInitial></textarea>
+    <mat-hint align="end">{{ reason.value.length }} / 500 (min {{ minLength }})</mat-hint>
+    <mat-error><app-field-error [control]="reason" [label]="data.label ?? 'Reason'" /></mat-error>
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="button" [class.danger-button]="data.destructive" (click)="submit()">
+    {{ data.confirmText ?? 'Submit' }}
+  </button>
+</mat-dialog-actions>

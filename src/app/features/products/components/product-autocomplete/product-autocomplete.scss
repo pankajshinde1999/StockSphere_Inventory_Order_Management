@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.field {
+  width: 100%;
+}
+
+.opt-name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.opt-meta {
+  color: var(--ss-muted);
+}
+

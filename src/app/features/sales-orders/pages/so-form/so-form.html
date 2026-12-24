@@ -1,0 +1,178 @@
+<div class="page">
+  <app-page-header [title]="isEdit() ? 'Edit sales order' : 'New sales order'" [subtitle]="'Your maximum discount: ' + maxDiscount + '%'" />
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+  }
+  @if (loadError(); as err) {
+    <div class="card" role="alert">{{ err }} <a routerLink="/sales-orders">Back to list</a></div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save(false)" novalidate>
+      <section class="card header">
+        <div class="form-grid">
+          <mat-form-field>
+            <mat-label>Customer</mat-label>
+            <input
+              matInput
+              [formControl]="customerText"
+              [matAutocomplete]="custAuto"
+              placeholder="Search name, GSTIN or city"
+              (focus)="loadCustomers()"
+              [attr.aria-invalid]="form.controls.customerId.invalid && (customerText.touched || submitted())"
+            />
+            <mat-autocomplete #custAuto="matAutocomplete" [displayWith]="displayCustomer" (optionSelected)="selectCustomer($event)">
+              @for (c of customerOptions(); track c.id) {
+                <mat-option [value]="c">
+                  <span class="opt-name">{{ c.name }}</span>
+                  <small class="muted">Outstanding {{ c.outstanding | inr: 'compact' }} / limit {{ c.creditLimit | inr: 'compact' }} · {{ c.address.city }}</small>
+                </mat-option>
+              } @empty {
+                <mat-option disabled>No active customers found</mat-option>
+              }
+            </mat-autocomplete>
+            <mat-hint>Only active customers are listed</mat-hint>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Dispatch warehouse</mat-label>
+            <mat-select formControlName="warehouseId">
+              @for (w of warehouses(); track w.id) {
+                <mat-option [value]="w.id">{{ w.code }} — {{ w.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error><app-field-error [control]="form.controls.warehouseId" label="Warehouse" /></mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Delivery date</mat-label>
+            <input matInput [matDatepicker]="dp" formControlName="deliveryDate" [min]="today" />
+            <mat-datepicker-toggle matIconSuffix [for]="dp" />
+            <mat-datepicker #dp />
+            <mat-hint>DD/MM/YYYY</mat-hint>
+            <mat-error><app-field-error [control]="form.controls.deliveryDate" label="Delivery date" /></mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Notes</mat-label>
+            <input matInput formControlName="notes" maxlength="500" />
+          </mat-form-field>
+        </div>
+        @if (form.controls.customerId.invalid && (customerText.touched || submitted())) {
+          <p class="group-error" role="alert">Select a customer from the list</p>
+        }
+
+        @if (customer(); as c) {
+          <div class="credit" [class.over]="creditExceeded()" role="status">
+            <div><span class="muted">Outstanding</span><strong>{{ c.outstanding | inr }}</strong></div>
+            <div><span class="muted">Credit limit</span><strong>{{ c.creditLimit | inr }}</strong></div>
+            <div><span class="muted">This order</span><strong>{{ totals().grandTotal | inr }}</strong></div>
+            <div><span class="muted">Remaining after order</span><strong>{{ creditRemaining() | inr }}</strong></div>
+            @if (creditExceeded()) {
+              <p class="credit-msg">
+                <mat-icon aria-hidden="true">warning</mat-icon>
+                Credit limit exceeded. {{ isAdmin() ? 'You can confirm with an override reason.' : 'Confirmation is blocked — save as draft and ask an ADMIN.' }}
+              </p>
+            }
+          </div>
+        }
+        <p class="tax-note muted">Tax: <strong>{{ taxType() === 'IGST' ? 'IGST (inter-state)' : 'CGST + SGST (intra-state)' }}</strong></p>
+      </section>
+
+      <section class="card lines" formArrayName="items" aria-labelledby="so-lines-h">
+        <header class="lines__header">
+          <h2 id="so-lines-h">Line items</h2>
+          <button mat-stroked-button type="button" (click)="addLine()"><mat-icon>add</mat-icon> Add line</button>
+        </header>
+
+        @for (line of items.controls; track line; let i = $index) {
+          <div class="line" [formGroupName]="i">
+            <app-product-autocomplete
+              formControlName="productId"
+              [invalid]="!!productError(i)"
+              [errorText]="productError(i)"
+              (productSelected)="onProductSelected(i, $event)"
+            />
+            <mat-form-field>
+              <mat-label>Qty</mat-label>
+              <input matInput type="number" min="1" step="1" formControlName="quantity" />
+              @if (available(i) !== null) {
+                <mat-hint [class.short]="stockIssues().includes(i)">Available {{ available(i) }}</mat-hint>
+              }
+              <mat-error><app-field-error [control]="line.controls.quantity" label="Qty" /></mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Unit price (₹)</mat-label>
+              <input matInput type="number" min="0" step="0.01" formControlName="unitPrice" />
+              <mat-error><app-field-error [control]="line.controls.unitPrice" label="Unit price" /></mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Disc %</mat-label>
+              <input matInput type="number" min="0" [max]="maxDiscount" step="0.5" formControlName="discountPct" />
+              <mat-error><app-field-error [control]="line.controls.discountPct" label="Discount" /></mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>GST %</mat-label>
+              <mat-select formControlName="gstRate">
+                @for (r of gstRates; track r) {
+                  <mat-option [value]="r">{{ r }}%</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <div class="line-total" aria-label="Line total incl. GST">{{ lineTotal(i) | inr }}</div>
+            <button mat-icon-button type="button" aria-label="Remove line" matTooltip="Remove line" (click)="removeLine(i)"><mat-icon>delete</mat-icon></button>
+            @if (stockIssues().includes(i)) {
+              <p class="stock-warn" role="alert">
+                <mat-icon aria-hidden="true">inventory</mat-icon> Only {{ available(i) ?? 0 }} available in this warehouse — the order can be saved as draft but not confirmed.
+              </p>
+            }
+          </div>
+        } @empty {
+          <p class="muted">No lines yet. Add at least one product.</p>
+        }
+        @if (submitted() || items.touched) {
+          @if (items.hasError('duplicateProduct')) {
+            <p class="group-error" role="alert">The same product appears on more than one line.</p>
+          }
+          @if (items.hasError('minLines')) {
+            <p class="group-error" role="alert">Add at least one line item.</p>
+          }
+        }
+      </section>
+
+      <aside class="card totals" aria-label="Order totals">
+        @if (totals().discount > 0) {
+          <div><span>Discount</span><strong>− {{ totals().discount | inr }}</strong></div>
+        }
+        <div><span>Subtotal (taxable)</span><strong>{{ totals().subtotal | inr }}</strong></div>
+        @if (taxType() === 'IGST') {
+          <div><span>IGST</span><strong>{{ totals().igst | inr }}</strong></div>
+        } @else {
+          <div><span>CGST</span><strong>{{ totals().cgst | inr }}</strong></div>
+          <div><span>SGST</span><strong>{{ totals().sgst | inr }}</strong></div>
+        }
+        <div class="grand"><span>Grand total</span><strong>{{ totals().grandTotal | inr }}</strong></div>
+      </aside>
+
+      <div class="form-actions">
+        <a mat-button routerLink="/sales-orders">Cancel</a>
+        <button mat-stroked-button type="submit" [disabled]="!!saving()">
+          @if (saving() === 'draft') {
+            <mat-spinner diameter="20" aria-label="Saving" />
+          } @else {
+            Save as draft
+          }
+        </button>
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="!!saving() || stockIssues().length > 0 || (creditExceeded() && !isAdmin())"
+          [matTooltip]="stockIssues().length ? 'Insufficient stock' : creditExceeded() && !isAdmin() ? 'Credit limit exceeded' : ''"
+          (click)="save(true)"
+        >
+          @if (saving() === 'confirm') {
+            <mat-spinner diameter="20" aria-label="Confirming" />
+          } @else {
+            <mat-icon>check_circle</mat-icon>
+          }
+          Save &amp; confirm
+        </button>
+      </div>
+    </form>
+  }
+</div>

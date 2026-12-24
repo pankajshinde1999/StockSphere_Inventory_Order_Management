@@ -1,0 +1,61 @@
+<h2 mat-dialog-title>Adjust stock</h2>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    <p class="product"><strong>{{ data.product.sku }}</strong> · {{ data.product.name }}</p>
+
+    <mat-form-field class="full">
+      <mat-label>Warehouse</mat-label>
+      <mat-select formControlName="warehouseId">
+        @for (w of data.warehouses; track w.id) {
+          <mat-option [value]="w.id">{{ w.code }} — {{ w.name }} (available {{ availableIn(w.id) }})</mat-option>
+        }
+      </mat-select>
+      <mat-error><app-field-error [control]="form.controls.warehouseId" label="Warehouse" /></mat-error>
+    </mat-form-field>
+
+    <div class="current">
+      <span>On hand <strong>{{ row()?.onHand ?? 0 }}</strong></span>
+      <span>Reserved <strong>{{ row()?.reserved ?? 0 }}</strong></span>
+      <span>After adjustment <strong [class.neg]="preview().available < 0">{{ preview().onHand }}</strong> on hand</span>
+    </div>
+
+    <mat-form-field class="full">
+      <mat-label>Quantity (+ add / − remove)</mat-label>
+      <input matInput type="number" step="1" formControlName="quantity" cdkFocusInitial />
+      <mat-hint>Use a negative number to reduce stock, e.g. -5</mat-hint>
+      <mat-error><app-field-error [control]="form.controls.quantity" label="Quantity" /></mat-error>
+    </mat-form-field>
+
+    <mat-form-field class="full">
+      <mat-label>Reason</mat-label>
+      <mat-select formControlName="reason">
+        @for (r of reasons; track r) {
+          <mat-option [value]="r">{{ r | enumLabel }}</mat-option>
+        }
+      </mat-select>
+      <mat-error><app-field-error [control]="form.controls.reason" label="Reason" /></mat-error>
+    </mat-form-field>
+
+    <mat-form-field class="full">
+      <mat-label>Remarks{{ form.controls.reason.value === 'OTHER' ? ' (required)' : '' }}</mat-label>
+      <textarea matInput rows="2" formControlName="remarks" [errorStateMatcher]="remarksMatcher"></textarea>
+      <mat-error>
+        @if (form.hasError('remarksRequired')) {
+          Remarks are required when the reason is Other
+        } @else {
+          <app-field-error [control]="form.controls.remarks" label="Remarks" />
+        }
+      </mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        <mat-spinner diameter="20" aria-label="Saving" />
+      } @else {
+        Save adjustment
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

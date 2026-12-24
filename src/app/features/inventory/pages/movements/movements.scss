@@ -1,0 +1,32 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+
+  mat-form-field {
+    width: 180px;
+  }
+
+  .product {
+    width: 280px;
+  }
+
+  .dates {
+    width: 260px;
+  }
+}
+
+.neg {
+  color: var(--ss-danger);
+}
+
+.pos {
+  color: var(--ss-success);
+}
+
+.name {
+  display: block;
+  font-size: 0.75rem;
+}

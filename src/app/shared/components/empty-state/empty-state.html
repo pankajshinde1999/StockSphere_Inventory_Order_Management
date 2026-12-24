@@ -1,0 +1,10 @@
+<div class="empty" [class.error]="tone() === 'error'" [attr.role]="tone() === 'error' ? 'alert' : 'status'">
+  <mat-icon aria-hidden="true">{{ icon() }}</mat-icon>
+  <p class="title">{{ title() }}</p>
+  @if (subtitle()) {
+    <p class="subtitle">{{ subtitle() }}</p>
+  }
+  @if (actionLabel()) {
+    <button mat-stroked-button type="button" (click)="action.emit()">{{ actionLabel() }}</button>
+  }
+</div>

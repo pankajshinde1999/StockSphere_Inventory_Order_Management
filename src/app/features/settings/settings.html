@@ -1,0 +1,60 @@
+<div class="page">
+  <app-page-header title="Profile & settings" subtitle="Preferences are saved in this browser" />
+  <div class="layout">
+    <section class="card profile" aria-labelledby="profile-h">
+      <h2 id="profile-h">Account</h2>
+      @if (user(); as u) {
+        <dl class="kv-grid">
+          <div><dt>Name</dt><dd>{{ u.name }}</dd></div>
+          <div><dt>Email</dt><dd>{{ u.email }}</dd></div>
+          <div><dt>Role</dt><dd><app-status-chip [status]="u.role" /></dd></div>
+          <div><dt>Phone</dt><dd>{{ u.phone ?? '—' }}</dd></div>
+        </dl>
+      }
+    </section>
+
+    <form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate aria-labelledby="pref-h">
+      <h2 id="pref-h">Preferences</h2>
+      <mat-form-field class="full">
+        <mat-label>Display name</mat-label>
+        <input matInput formControlName="displayName" maxlength="60" [placeholder]="user()?.name ?? ''" />
+        <mat-hint>Shown in the toolbar; leave blank to use your account name</mat-hint>
+        <mat-error><app-field-error [control]="form.controls.displayName" label="Display name" /></mat-error>
+      </mat-form-field>
+
+      <div class="theme">
+        <span id="theme-label" class="label">Theme</span>
+        <mat-button-toggle-group formControlName="theme" aria-labelledby="theme-label">
+          <mat-button-toggle value="light"><mat-icon>light_mode</mat-icon> Light</mat-button-toggle>
+          <mat-button-toggle value="dark"><mat-icon>dark_mode</mat-icon> Dark</mat-button-toggle>
+          <mat-button-toggle value="system"><mat-icon>contrast</mat-icon> System</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      <mat-form-field class="full">
+        <mat-label>Default page size</mat-label>
+        <mat-select formControlName="pageSize">
+          @for (s of pageSizes; track s) {
+            <mat-option [value]="s">{{ s }} rows</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field class="full">
+        <mat-label>Default warehouse</mat-label>
+        <mat-select formControlName="defaultWarehouseId">
+          <mat-option [value]="null">Use my account default</mat-option>
+          @for (w of warehouses(); track w.id) {
+            <mat-option [value]="w.id">{{ w.code }} — {{ w.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>Pre-selected in new purchase and sales orders</mat-hint>
+      </mat-form-field>
+
+      <div class="form-actions">
+        <button mat-button type="button" (click)="reset()">Restore defaults</button>
+        <button mat-flat-button type="submit" [disabled]="form.pristine"><mat-icon>save</mat-icon> Save</button>
+      </div>
+    </form>
+  </div>
+</div>

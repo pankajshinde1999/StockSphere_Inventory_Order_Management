@@ -1,0 +1,91 @@
+<div class="progress-slot">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+  }
+</div>
+
+@if (error(); as message) {
+  <app-empty-state icon="error_outline" tone="error" [title]="message" subtitle="Check your connection and try again." actionLabel="Retry" (action)="retry.emit()" />
+} @else {
+  @if (isMobile()) {
+    <ul class="cards" [attr.aria-label]="ariaLabel()" [class.dim]="loading()">
+      @for (row of rows(); track row.id) {
+        <li
+          class="card-row"
+          [class.clickable]="clickable()"
+          [attr.tabindex]="clickable() ? 0 : null"
+          (click)="onRowClick(row)"
+          (keydown)="onRowKey($event, row)"
+        >
+          @for (col of columns(); track col.key) {
+            <div class="card-field" [class.no-label]="col.hideLabelOnMobile">
+              @if (!col.hideLabelOnMobile) {
+                <span class="card-label">{{ col.header }}</span>
+              }
+              <span class="card-value">
+                @if (col.template) {
+                  <ng-container *ngTemplateOutlet="col.template; context: { $implicit: row, column: col }" />
+                } @else {
+                  {{ text(col, row) ?? '—' }}
+                }
+              </span>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="table-wrapper" [class.dim]="loading()">
+      <table
+        mat-table
+        [dataSource]="rows()"
+        [trackBy]="trackById"
+        matSort
+        [matSortActive]="sortActive() ?? ''"
+        [matSortDirection]="sortDirection() ?? ''"
+        (matSortChange)="sortChange.emit($event)"
+        [attr.aria-label]="ariaLabel()"
+      >
+        @for (col of columns(); track col.key) {
+          <ng-container [matColumnDef]="col.key">
+            <th mat-header-cell *matHeaderCellDef [mat-sort-header]="col.key" [disabled]="!col.sortable" [class]="cellClass(col)">
+              {{ col.header }}
+            </th>
+            <td mat-cell *matCellDef="let row" [class]="cellClass(col)">
+              @if (col.template) {
+                <ng-container *ngTemplateOutlet="col.template; context: { $implicit: row, column: col }" />
+              } @else {
+                {{ text(col, row) ?? '—' }}
+              }
+            </td>
+          </ng-container>
+        }
+        <tr mat-header-row *matHeaderRowDef="displayedColumns(); sticky: true"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns()"
+          [class.clickable]="clickable()"
+          [attr.tabindex]="clickable() ? 0 : null"
+          (click)="onRowClick(row)"
+          (keydown)="onRowKey($event, row)"
+        ></tr>
+      </table>
+    </div>
+  }
+
+  @if (!loading() && rows().length === 0) {
+    <app-empty-state icon="inventory_2" [title]="emptyTitle()" [subtitle]="emptySubtitle()" />
+  }
+
+  @if (paginate()) {
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="page() - 1"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      aria-label="Select page"
+      (page)="pageChange.emit($event)"
+    />
+  }
+}

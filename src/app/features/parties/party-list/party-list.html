@@ -1,0 +1,59 @@
+<div class="page">
+  <app-page-header [title]="title" [subtitle]="isCustomer ? 'Business customers, credit limits and balances' : 'Vendors you purchase from'">
+    <button mat-stroked-button type="button" (click)="exportCsv()" [disabled]="store.items().length === 0"><mat-icon>download</mat-icon> Export CSV</button>
+    <a *appHasRole="perms.partiesWrite" mat-flat-button routerLink="new"><mat-icon>add</mat-icon> New {{ singular.toLowerCase() }}</a>
+  </app-page-header>
+
+  <div class="toolbar-row" [formGroup]="filters">
+    <app-search-box placeholder="Search name, GSTIN, city…" [value]="store.query().search ?? ''" (search)="store.setSearch($event)" />
+    <mat-form-field class="filter">
+      <mat-label>State</mat-label>
+      <mat-select formControlName="stateCode">
+        <mat-option value="">All states</mat-option>
+        @for (s of states; track s.code) {
+          <mat-option [value]="s.code">{{ s.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="filter">
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="status">
+        <mat-option value="">All</mat-option>
+        <mat-option value="ACTIVE">Active</mat-option>
+        <mat-option value="INACTIVE">Inactive</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <app-data-table
+    [ariaLabel]="title"
+    [columns]="columns()"
+    [rows]="store.items()"
+    [total]="store.total()"
+    [page]="store.query().page"
+    [pageSize]="store.query().pageSize"
+    [loading]="store.loading()"
+    [error]="store.error()"
+    [sortActive]="store.query().sort"
+    [sortDirection]="store.query().order"
+    [clickable]="true"
+    (pageChange)="onPage($event)"
+    (sortChange)="onSort($event)"
+    (rowClick)="open($event)"
+    (retry)="store.refresh()"
+  />
+</div>
+
+<ng-template #statusTpl let-p><app-status-chip [status]="p.status" /></ng-template>
+<ng-template #creditTpl let-p>
+  <span [class.over]="(p.outstanding ?? 0) >= (p.creditLimit ?? 0) * 0.9">{{ p.outstanding | inr: 'compact' }}</span>
+  <span class="muted"> / {{ p.creditLimit | inr: 'compact' }}</span>
+</ng-template>
+<ng-template #actionsTpl let-p>
+  <span class="row-actions">
+    <a mat-icon-button [routerLink]="[p.id]" [attr.aria-label]="'Open ' + p.name" matTooltip="Open" (click)="$event.stopPropagation()"><mat-icon>edit</mat-icon></a>
+    @if (canDelete()) {
+      <button mat-icon-button type="button" [attr.aria-label]="'Delete ' + p.name" matTooltip="Delete" (click)="remove(p, $event)"><mat-icon>delete</mat-icon></button>
+    }
+  </span>
+</ng-template>

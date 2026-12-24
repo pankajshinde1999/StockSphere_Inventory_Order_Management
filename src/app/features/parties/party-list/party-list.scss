@@ -1,0 +1,13 @@
+.filter {
+  width: 180px;
+}
+
+.row-actions {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.over {
+  color: var(--ss-warn);
+  font-weight: 500;
+}

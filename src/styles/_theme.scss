@@ -1,0 +1,36 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  // App-level semantic tokens (work in light and dark thanks to light-dark()).
+  --ss-surface-2: light-dark(#f4f6fb, #1d2026);
+  --ss-border: light-dark(#dde1ea, #33373f);
+  --ss-muted: light-dark(#5b6170, #a6abb8);
+  --ss-success: light-dark(#1b6e3a, #7fd99b);
+  --ss-success-bg: light-dark(#dcf3e3, #173b24);
+  --ss-warn: light-dark(#8a5300, #ffc46b);
+  --ss-warn-bg: light-dark(#fff0d6, #3f2d0c);
+  --ss-danger: light-dark(#a3221b, #ffb4ab);
+  --ss-danger-bg: light-dark(#fde2df, #4a1a17);
+  --ss-info: light-dark(#0b57a4, #a8c8ff);
+  --ss-info-bg: light-dark(#dde9fb, #15304f);
+  --ss-teal: light-dark(#00695c, #7fdac9);
+  --ss-teal-bg: light-dark(#d4f1ec, #0f3a33);
+  --ss-neutral: light-dark(#444a55, #c4c8d2);
+  --ss-neutral-bg: light-dark(#e8eaef, #2c3038);
+}
+
+html.dark {
+  color-scheme: dark;
+}

@@ -1,0 +1,18 @@
+@use 'mixins' as m;
+
+.address {
+  border: 1px solid var(--ss-border);
+  border-radius: m.$radius;
+  padding: m.$space-3 m.$space-4 0;
+  margin: 0 0 m.$space-4;
+}
+
+legend {
+  padding: 0 6px;
+  color: var(--ss-muted);
+  font-size: 0.85rem;
+}
+
+.grid {
+  @include m.form-grid(3);
+}

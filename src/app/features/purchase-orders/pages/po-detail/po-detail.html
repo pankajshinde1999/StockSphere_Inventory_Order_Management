@@ -1,0 +1,112 @@
+<div class="page">
+  @if (loading() && !po()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+  }
+  @if (error(); as err) {
+    <app-empty-state icon="error_outline" tone="error" [title]="err" actionLabel="Retry" (action)="load()" />
+  } @else if (po(); as po) {
+    <div class="print-only print-head">
+      <strong>StockSphere Distribution</strong>
+      <span>Purchase Order</span>
+    </div>
+    <app-page-header [title]="po.poNumber" [subtitle]="po.supplier?.name ?? ''">
+      <span slot="meta" class="meta"><app-status-chip [status]="po.status" /></span>
+      @if (actions(); as a) {
+        <button mat-stroked-button type="button" (click)="print()"><mat-icon>print</mat-icon> Print</button>
+        @if (a.edit) {
+          <a mat-stroked-button [routerLink]="['/purchase-orders', po.id, 'edit']"><mat-icon>edit</mat-icon> Edit</a>
+        }
+        @if (a.cancel) {
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel(po)"><mat-icon>cancel</mat-icon> Cancel</button>
+        }
+        @if (a.reject) {
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="reject(po)"><mat-icon>thumb_down</mat-icon> Reject</button>
+        }
+        @if (a.close) {
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="close(po)"><mat-icon>lock</mat-icon> Close</button>
+        }
+        @if (a.submit) {
+          <button mat-flat-button type="button" [disabled]="busy()" (click)="submit(po)"><mat-icon>send</mat-icon> Submit</button>
+        }
+        @if (a.approve) {
+          <button mat-flat-button type="button" [disabled]="busy()" (click)="approve(po)"><mat-icon>thumb_up</mat-icon> Approve</button>
+        }
+        @if (a.receive) {
+          <button mat-flat-button type="button" [disabled]="busy()" (click)="receive(po)"><mat-icon>move_to_inbox</mat-icon> Receive goods</button>
+        }
+      }
+    </app-page-header>
+    @if (busy()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Working" />
+    }
+
+    @if (po.status === 'REJECTED' && po.rejectionReason) {
+      <div class="banner danger" role="note"><mat-icon aria-hidden="true">report</mat-icon> Rejected: {{ po.rejectionReason }}</div>
+    }
+
+    <section class="card">
+      <dl class="kv-grid">
+        <div><dt>Supplier</dt><dd>{{ po.supplier?.name }}<br /><span class="muted">GSTIN {{ po.supplier?.gstin }}</span></dd></div>
+        <div><dt>Supplier state</dt><dd>{{ po.supplier?.address?.state }}</dd></div>
+        <div><dt>Receiving warehouse</dt><dd>{{ po.warehouse?.code }} — {{ po.warehouse?.name }}</dd></div>
+        <div><dt>Order date</dt><dd>{{ po.orderDate | date: 'dd MMM yyyy' }}</dd></div>
+        <div><dt>Expected</dt><dd>{{ po.expectedDate | date: 'dd MMM yyyy' }}</dd></div>
+        <div><dt>Tax</dt><dd>{{ po.taxType | enumLabel }}</dd></div>
+        <div><dt>Created by</dt><dd>{{ po.createdByName ?? '—' }} · {{ po.createdAt | date: 'dd MMM, HH:mm' }}</dd></div>
+        @if (po.approvedAt) {
+          <div><dt>Approved</dt><dd>{{ po.approvedAt | date: 'dd MMM yyyy, HH:mm' }}</dd></div>
+        }
+        @if (po.status === 'PARTIALLY_RECEIVED' || po.status === 'RECEIVED' || po.status === 'CLOSED') {
+          <div><dt>Received</dt><dd>{{ receivedPct() }}%</dd></div>
+        }
+        @if (po.notes) {
+          <div class="full-width"><dt>Notes</dt><dd>{{ po.notes }}</dd></div>
+        }
+      </dl>
+    </section>
+
+    <section class="card lines" aria-labelledby="po-lines">
+      <h2 id="po-lines">Lines</h2>
+      <div class="scroll">
+        <table class="simple-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th class="num">Ordered</th>
+              <th class="num">Received</th>
+              <th class="num">Pending</th>
+              <th class="num">Unit cost</th>
+              <th class="num">GST</th>
+              <th class="num">Taxable</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (l of po.items; track l.lineNo) {
+              <tr>
+                <td>{{ l.lineNo }}</td>
+                <td><a [routerLink]="['/products', l.productId]">{{ l.sku }}</a> <span class="muted">{{ l.productName }}</span></td>
+                <td class="num">{{ l.quantity }}</td>
+                <td class="num">{{ l.receivedQty }}</td>
+                <td class="num" [class.warn]="pending(l) > 0 && po.status === 'PARTIALLY_RECEIVED'">{{ pending(l) }}</td>
+                <td class="num">{{ l.unitCost | inr }}</td>
+                <td class="num">{{ l.gstRate }}%</td>
+                <td class="num">{{ lineTaxable(l) | inr }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="totals">
+        <div><span>Subtotal</span><strong>{{ po.subtotal | inr }}</strong></div>
+        @if (po.taxType === 'IGST') {
+          <div><span>IGST</span><strong>{{ po.taxAmount | inr }}</strong></div>
+        } @else {
+          <div><span>CGST</span><strong>{{ po.taxAmount / 2 | inr }}</strong></div>
+          <div><span>SGST</span><strong>{{ po.taxAmount / 2 | inr }}</strong></div>
+        }
+        <div class="grand"><span>Grand total</span><strong>{{ po.grandTotal | inr }}</strong></div>
+      </div>
+    </section>
+  }
+</div>

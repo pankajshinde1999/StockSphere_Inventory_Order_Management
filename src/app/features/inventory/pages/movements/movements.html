@@ -1,0 +1,68 @@
+<div class="page">
+  <app-page-header title="Stock movements" subtitle="Every stock change is recorded here">
+    <button mat-stroked-button type="button" (click)="exportCsv()" [disabled]="store.items().length === 0"><mat-icon>download</mat-icon> Export CSV</button>
+  </app-page-header>
+
+  <form class="filters" [formGroup]="filters" aria-label="Movement filters">
+    <app-product-autocomplete class="product" label="Product" formControlName="productId" />
+    <mat-form-field>
+      <mat-label>Type</mat-label>
+      <mat-select formControlName="type">
+        <mat-option value="">All types</mat-option>
+        @for (t of types; track t) {
+          <mat-option [value]="t">{{ t | enumLabel }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Warehouse</mat-label>
+      <mat-select formControlName="warehouseId">
+        <mat-option [value]="null">All warehouses</mat-option>
+        @for (w of warehouses(); track w.id) {
+          <mat-option [value]="w.id">{{ w.code }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="dates">
+      <mat-label>Date range</mat-label>
+      <mat-date-range-input [rangePicker]="picker">
+        <input matStartDate formControlName="from" placeholder="From" />
+        <input matEndDate formControlName="to" placeholder="To" />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-date-range-picker #picker />
+      <mat-hint>DD/MM/YYYY – DD/MM/YYYY</mat-hint>
+    </mat-form-field>
+    <button mat-button type="button" (click)="clear()"><mat-icon>filter_alt_off</mat-icon> Clear</button>
+  </form>
+
+  <app-data-table
+    ariaLabel="Stock movements"
+    [columns]="columns()"
+    [rows]="store.items()"
+    [total]="store.total()"
+    [page]="store.query().page"
+    [pageSize]="store.query().pageSize"
+    [loading]="store.loading()"
+    [error]="store.error()"
+    [sortActive]="store.query().sort"
+    [sortDirection]="store.query().order"
+    (pageChange)="onPage($event)"
+    (sortChange)="onSort($event)"
+    (retry)="store.refresh()"
+  />
+</div>
+
+<ng-template #dateTpl let-m>{{ m.createdAt | date: 'dd MMM yyyy, HH:mm' }}</ng-template>
+<ng-template #typeTpl let-m><app-status-chip [status]="m.type" /></ng-template>
+<ng-template #qtyTpl let-m>
+  <strong [class.neg]="signed(m) < 0" [class.pos]="signed(m) > 0">{{ signed(m) > 0 ? '+' : '' }}{{ signed(m) }}</strong>
+</ng-template>
+<ng-template #productTpl let-m>
+  @if (m.product) {
+    <a [routerLink]="['/products', m.productId]">{{ m.product.sku }}</a>
+    <span class="muted name">{{ m.product.name }}</span>
+  } @else {
+    #{{ m.productId }}
+  }
+</ng-template>

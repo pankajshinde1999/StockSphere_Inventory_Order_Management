@@ -1,0 +1,13 @@
+<div class="kpi" [class.warn]="tone() === 'warn'">
+  <div class="icon"><mat-icon aria-hidden="true">{{ icon() }}</mat-icon></div>
+  <div class="body">
+    <span class="label">{{ label() }}</span>
+    <strong class="value">{{ value() ?? '—' }}</strong>
+    @if (hint()) {
+      <span class="hint">{{ hint() }}</span>
+    }
+  </div>
+  @if (link()) {
+    <a class="stretched" [routerLink]="link()" [queryParams]="linkParams()" [attr.aria-label]="'View ' + label()"></a>
+  }
+</div>

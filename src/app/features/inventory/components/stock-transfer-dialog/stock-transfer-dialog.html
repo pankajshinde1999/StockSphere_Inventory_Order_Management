@@ -1,0 +1,52 @@
+<h2 mat-dialog-title>Transfer stock</h2>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    <p class="product"><strong>{{ data.product.sku }}</strong> · {{ data.product.name }}</p>
+    <div class="row">
+      <mat-form-field>
+        <mat-label>From warehouse</mat-label>
+        <mat-select formControlName="fromWarehouseId">
+          @for (w of data.warehouses; track w.id) {
+            <mat-option [value]="w.id" [disabled]="availableIn(w.id) <= 0">{{ w.code }} (available {{ availableIn(w.id) }})</mat-option>
+          }
+        </mat-select>
+        <mat-error><app-field-error [control]="form.controls.fromWarehouseId" label="Source" /></mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>To warehouse</mat-label>
+        <mat-select formControlName="toWarehouseId" [errorStateMatcher]="sameMatcher">
+          @for (w of data.warehouses; track w.id) {
+            <mat-option [value]="w.id">{{ w.code }} — {{ w.city }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>
+          @if (form.hasError('sameWarehouse')) {
+            Choose a different warehouse
+          } @else {
+            <app-field-error [control]="form.controls.toWarehouseId" label="Destination" />
+          }
+        </mat-error>
+      </mat-form-field>
+    </div>
+    <mat-form-field class="full">
+      <mat-label>Quantity</mat-label>
+      <input matInput type="number" min="1" step="1" formControlName="quantity" cdkFocusInitial />
+      <mat-hint>Available to transfer: {{ fromAvailable() }}</mat-hint>
+      <mat-error><app-field-error [control]="form.controls.quantity" label="Quantity" /></mat-error>
+    </mat-form-field>
+    <mat-form-field class="full">
+      <mat-label>Remarks</mat-label>
+      <textarea matInput rows="2" formControlName="remarks"></textarea>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        <mat-spinner diameter="20" aria-label="Transferring" />
+      } @else {
+        Transfer
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

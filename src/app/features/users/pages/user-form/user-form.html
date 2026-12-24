@@ -1,0 +1,86 @@
+<div class="page">
+  <app-page-header [title]="isEdit() ? 'Edit user' : 'New user'" [subtitle]="isSelf() ? 'This is your own account' : null" />
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+  }
+  @if (loadError(); as err) {
+    <div class="card" role="alert">{{ err }} <a routerLink="/users">Back to users</a></div>
+  } @else {
+    <form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>Full name</mat-label>
+          <input matInput formControlName="name" autocomplete="off" />
+          <mat-error><app-field-error [control]="form.controls.name" label="Name" /></mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" autocomplete="off" />
+          @if (form.controls.email.pending) {
+            <mat-hint>Checking availability…</mat-hint>
+          }
+          <mat-error><app-field-error [control]="form.controls.email" label="Email" /></mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Mobile</mat-label>
+          <input matInput formControlName="phone" inputmode="tel" maxlength="10" />
+          <mat-error><app-field-error [control]="form.controls.phone" label="Mobile" /></mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Role</mat-label>
+          <mat-select formControlName="role">
+            @for (r of roles; track r) {
+              <mat-option [value]="r">{{ r | enumLabel }}</mat-option>
+            }
+          </mat-select>
+          @if (isSelf()) {
+            <mat-hint>You cannot change your own role</mat-hint>
+          }
+          <mat-error><app-field-error [control]="form.controls.role" label="Role" /></mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="ACTIVE">Active</mat-option>
+            <mat-option value="INACTIVE">Inactive</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Default warehouse</mat-label>
+          <mat-select formControlName="defaultWarehouseId">
+            <mat-option [value]="null">None</mat-option>
+            @for (w of warehouses(); track w.id) {
+              <mat-option [value]="w.id">{{ w.code }} — {{ w.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field class="full-width">
+          <mat-label>{{ isEdit() ? 'New password (leave blank to keep)' : 'Password' }}</mat-label>
+          <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" autocomplete="new-password" />
+          <button mat-icon-button matSuffix type="button" [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'" (click)="hidePassword.set(!hidePassword())">
+            <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          <mat-hint>Min 8 characters with upper case, lower case, a number and a symbol</mat-hint>
+          <mat-error>
+            @if (form.controls.password.hasError('pattern')) {
+              Use at least 8 characters with upper case, lower case, a number and a symbol
+            } @else {
+              <app-field-error [control]="form.controls.password" label="Password" />
+            }
+          </mat-error>
+        </mat-form-field>
+      </div>
+      <div class="form-actions">
+        <a mat-button routerLink="/users">Cancel</a>
+        <button mat-flat-button type="submit" [disabled]="saving() || loading()">
+          @if (saving()) {
+            <mat-spinner diameter="20" aria-label="Saving" />
+          } @else {
+            <mat-icon>save</mat-icon>
+          }
+          Save
+        </button>
+      </div>
+    </form>
+  }
+</div>

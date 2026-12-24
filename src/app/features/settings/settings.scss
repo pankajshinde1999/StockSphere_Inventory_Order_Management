@@ -1,0 +1,32 @@
+@use 'mixins' as m;
+
+.layout {
+  display: grid;
+  gap: 16px;
+  @include m.up(m.$bp-lg) {
+    grid-template-columns: 1fr 1.4fr;
+    align-items: start;
+  }
+}
+
+h2 {
+  font: var(--mat-sys-title-medium);
+  margin: 0 0 16px;
+}
+
+.full {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 20px;
+
+  .label {
+    font-size: 0.85rem;
+    color: var(--ss-muted);
+  }
+}

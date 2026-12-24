@@ -1,0 +1,24 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
+<mat-sidenav-container class="container">
+  <mat-sidenav
+    class="sidenav"
+    [mode]="isDesktop() ? 'side' : 'over'"
+    [opened]="isDesktop() || mobileOpen()"
+    (closedStart)="mobileOpen.set(false)"
+    [fixedInViewport]="!isDesktop()"
+  >
+    <app-sidenav (navigate)="onNavigate()" />
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <app-toolbar [showMenuButton]="!isDesktop()" (menuToggle)="mobileOpen.set(!mobileOpen())" />
+    <div class="progress-slot" aria-hidden="true">
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </div>
+    <main id="main-content" tabindex="-1">
+      <div class="crumbs"><app-breadcrumbs /></div>
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
